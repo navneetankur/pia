@@ -71,6 +71,7 @@ while :; do
         break
       fi
       PIA_USER=""
+      sleep 1
     done
   export PIA_USER
 
@@ -94,6 +95,7 @@ while :; do
       break
     fi
     PIA_PASS=""
+    sleep 1
   done
   export PIA_PASS
 
@@ -156,6 +158,7 @@ if echo ${useDIP:0:1} | grep -iq y; then
       fi
       echo
       DIP_TOKEN=""
+      sleep 1
     done
     export DIP_TOKEN
     # Confirm DIP_TOKEN and retrieve connection details
@@ -355,6 +358,10 @@ if [[ -z $DIP_TOKEN ]]; then
           # Receive input to specify the server to connect to manually
           while :; do
             read -r -p "Input the number of the server you want to connect to ([1]-[$i]) : " serverSelection
+            if [[ -z $serverSelection ]]; then
+              serverSelection=1
+              echo -e "\n${green}No input, defaulting to server 1.${nc}\n"
+            fi
               if [[ -z $serverSelection ]]; then
                 echo -e "\n${red}You must provide input.${nc}\n"
               elif ! [[ $serverSelection =~ $intCheck ]]; then
@@ -369,6 +376,7 @@ if [[ -z $DIP_TOKEN ]]; then
                 echo -e "${green}PREFERRED_REGION=$PREFERRED_REGION${nc}"
                 break
               fi
+          sleep 1
           done
 
           # Write the serverID for use when connecting, and display the serverName for user confirmation
