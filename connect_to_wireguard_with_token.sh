@@ -202,12 +202,6 @@ if [[ $PIA_CONNECT == "true" ]]; then
     echo
     echo "The location used must be port forwarding enabled, or this will fail."
     echo "Calling the ./get_region script with PIA_PF=true will provide a filtered list."
-	echo "#!/bin/bash" > /tmp/pia_fwd.sh
-	echo "cd /writable/opt/pia/manual-connections/" >> /tmp/pia_fwd.sh
-    echo -e "$ ${green}PIA_TOKEN=$PIA_TOKEN" \
-      "PF_GATEWAY=$WG_SERVER_IP" \
-      "PF_HOSTNAME=$WG_HOSTNAME" \
-      "./port_forwarding.sh${nc}" >> /tmp/pia_fwd.sh
     exit 1
   fi
 
