@@ -362,9 +362,7 @@ if [[ -z $DIP_TOKEN ]]; then
               serverSelection=1
               echo -e "\n${green}No input, defaulting to server 1.${nc}\n"
             fi
-              if [[ -z $serverSelection ]]; then
-                echo -e "\n${red}You must provide input.${nc}\n"
-              elif ! [[ $serverSelection =~ $intCheck ]]; then
+              if ! [[ $serverSelection =~ $intCheck ]]; then
                 echo -e "\n${red}You must enter a number.${nc}\n"
               elif [[ $serverSelection -lt 1 ]]; then
                 echo -e "\n${red}You must enter a number greater than 1.${nc}\n"
