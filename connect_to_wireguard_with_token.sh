@@ -176,11 +176,11 @@ if [[ $PIA_CONNECT == "true" ]]; then
   echo "Trying to create the wireguard interface..."
   wg-quick up pia || exit 1
 
-	ip route add default dev pia table 1003
-	ip rule delete from all oif pia
-	ip rule delete from "$ipaddress"
-	ip rule add oif pia table 1003
-	ip rule add from "$ipaddress" table 1003
+  ip route add default dev pia table 1003
+  ip rule delete from all oif pia
+  ip rule delete from "$ipaddress"
+  ip rule add oif pia table 1003
+  ip rule add from "$ipaddress" table 1003
 
   echo
   echo -e "${green}The WireGuard interface got created.${nc}

@@ -374,7 +374,7 @@ if [[ -z $DIP_TOKEN ]]; then
                 echo -e "${green}PREFERRED_REGION=$PREFERRED_REGION${nc}"
                 break
               fi
-          sleep 1
+            sleep 1
           done
 
           # Write the serverID for use when connecting, and display the serverName for user confirmation
