@@ -62,22 +62,27 @@ if [[ -t 1 ]]; then
 fi
 
 # Call a port forwarding API endpoint and print its response.
-# If the response is not OK, report it on stderr and return 1.
+# Failed attempts are reported on stderr. Returns 1 if all of them fail.
 # Usage: pf_request <endpoint> [extra curl options]
 pf_request() {
-  local endpoint=$1 response
+  local endpoint=$1 max_attempts=3 attempt response
   shift
-  response="$(curl -sS -G -m 5 \
-    --connect-to "$PF_HOSTNAME::$PF_GATEWAY:" \
-    --cacert "ca.rsa.4096.crt" \
-    --interface pia \
-    "$@" \
-    "https://${PF_HOSTNAME}:19999/$endpoint")"
-  if [[ $(echo "$response" | jq -r '.status' 2>/dev/null) == "OK" ]]; then
-    echo "$response"
-    return 0
-  fi
-  >&2 echo -e "${red}$endpoint via $PF_GATEWAY failed. API response: ${response:-<empty>}${nc}"
+  for (( attempt = 1; attempt <= max_attempts; attempt++ )); do
+    response="$(curl -sS -G -m 5 \
+      --connect-to "$PF_HOSTNAME::$PF_GATEWAY:" \
+      --cacert "ca.rsa.4096.crt" \
+      --interface pia \
+      "$@" \
+      "https://${PF_HOSTNAME}:19999/$endpoint")"
+    if [[ $(echo "$response" | jq -r '.status' 2>/dev/null) == "OK" ]]; then
+      echo "$response"
+      return 0
+    fi
+    >&2 echo -e "${red}$endpoint via $PF_GATEWAY failed (attempt $attempt/$max_attempts). API response: ${response:-<empty>}${nc}"
+    if (( attempt < max_attempts )); then
+      sleep 3
+    fi
+  done
   return 1
 }
 
