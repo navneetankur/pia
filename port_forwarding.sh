@@ -68,7 +68,7 @@ pf_request() {
   local endpoint=$1 max_attempts=3 attempt response
   shift
   for (( attempt = 1; attempt <= max_attempts; attempt++ )); do
-    response="$(curl -sS -G -m 5 \
+    response="$(curl -sS -G -m 20 \
       --connect-to "$PF_HOSTNAME::$PF_GATEWAY:" \
       --cacert "ca.rsa.4096.crt" \
       --interface pia \
