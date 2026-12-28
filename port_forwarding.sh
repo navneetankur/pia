@@ -61,6 +61,26 @@ if [[ -t 1 ]]; then
   fi
 fi
 
+# Call a port forwarding API endpoint and print its response.
+# If the response is not OK, report it on stderr and return 1.
+# Usage: pf_request <endpoint> [extra curl options]
+pf_request() {
+  local endpoint=$1 response
+  shift
+  response="$(curl -sS -G -m 5 \
+    --connect-to "$PF_HOSTNAME::$PF_GATEWAY:" \
+    --cacert "ca.rsa.4096.crt" \
+    --interface pia \
+    "$@" \
+    "https://${PF_HOSTNAME}:19999/$endpoint")"
+  if [[ $(echo "$response" | jq -r '.status' 2>/dev/null) == "OK" ]]; then
+    echo "$response"
+    return 0
+  fi
+  >&2 echo -e "${red}$endpoint via $PF_GATEWAY failed. API response: ${response:-<empty>}${nc}"
+  return 1
+}
+
 # The port forwarding system has required two variables:
 # PAYLOAD: contains the token, the port and the expiration date
 # SIGNATURE: certifies the payload originates from the PIA network.
@@ -84,12 +104,8 @@ fi
 if [[ -z $PAYLOAD_AND_SIGNATURE ]]; then
   echo
   echo -n "Getting new signature... "
-  payload_and_signature="$(curl -s -m 5 \
-    --connect-to "$PF_HOSTNAME::$PF_GATEWAY:" \
-    --cacert "ca.rsa.4096.crt" \
-    -G --data-urlencode "token=${PIA_TOKEN}" \
-    --interface pia \
-    "https://${PF_HOSTNAME}:19999/getSignature")"
+  payload_and_signature="$(pf_request getSignature \
+    --data-urlencode "token=${PIA_TOKEN}")"
 else
   payload_and_signature=$PAYLOAD_AND_SIGNATURE
   echo -n "Checking the payload_and_signature from the env var... "
@@ -133,14 +149,9 @@ printf $port > /tmp/pia.port
 # alive. The servers have no mechanism to track your activity, so they
 # will just delete the port forwarding if you don't send keepalives.
 while true; do
-  bind_port_response="$(curl -Gs -m 5 \
-    --connect-to "$PF_HOSTNAME::$PF_GATEWAY:" \
-    --cacert "ca.rsa.4096.crt" \
+  bind_port_response="$(pf_request bindPort \
     --data-urlencode "payload=${payload}" \
-    --data-urlencode "signature=${signature}" \
-    --interface pia \
-    "https://${PF_HOSTNAME}:19999/bindPort")"
-    echo -e "${green}OK!${nc}"
+    --data-urlencode "signature=${signature}")"
 
     # If port did not bind, just exit the script.
     # This script will exit in 2 months, since the port will expire.
@@ -149,6 +160,7 @@ while true; do
       echo -e "${red}The API did not return OK when trying to bind port... Exiting.${nc}"
       exit 1
     fi
+    echo -e "${green}OK!${nc}"
     echo -e Forwarded port'\t'"${green}$port${nc}"
     echo -e Refreshed on'\t'"${green}$(date)${nc}"
     echo -e Expires on'\t'"${red}$(date --date="$expires_at")${nc}"
